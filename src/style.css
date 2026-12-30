@@ -1024,19 +1024,19 @@ nav input::-webkit-slider-thumb {
   font: italic 44px Georgia;
   color: #ffdaaa9e;
 }
-.reel button[title="Esma Chic"] {
-  background: linear-gradient(120deg, #181818, #554e8a);
-}
-.screen:has(video) article {
-  grid-template-columns: 25% 71%;
-}
-.screen:has(video) video {
-  max-height: 55vh;
-}
+.screen[data-scene="film"] {padding: 54px 4vw 12px}
+.opening {margin: auto; width: min(100%, 1280px, calc((100dvh - 340px) * 16 / 9)); min-width: min(100%, 480px)}
+.opening video {width:100%; display:block; aspect-ratio:16/9; background:black; border-radius:12px; box-shadow:0 16px 60px #0006}
+.film-links {display:flex; align-items:center; justify-content:space-between; gap:8px; margin-top:10px}
+.film-links a {color: var(--mint); border:1px solid #ffc58077; border-radius:40px; padding:10px 17px}
+.film-links button {color:#eee6de}
+main .opening {width:min(94%,840px);margin:24px auto}
 @media (max-width: 700px) {
-  .screen:has(video) video {
-    max-height: 34vh;
-  }
+  .screen[data-scene="film"] {padding:48px 10px 14px}
+  .opening {width:100%;min-width:0}
+  .film-links {font-size:13px;flex-wrap:wrap;justify-content:center}
+  .film-links a,.film-links button {padding:9px 10px; gap:5px}
+  .reel button:first-child b {gap:4px; font-size:11px}
   .screen .portrait {
     margin-bottom: -22px;
   }

@@ -7,6 +7,9 @@ export const ui = {
   contact: tr("Contact me", "Me contacter"),
   export: tr("Export CV", "Exporter le CV"),
   skip: tr("Skip", "Passer"),
+  continue: tr("Go to profile", "Voir le profil"),
+  original: tr("Visit original portfolio", "Voir le portfolio original"),
+  film: tr("Portfolio film", "Film du portfolio"),
   render: tr("Rendering", "Rendu"),
   bin: tr("Media bin", "Chutier"),
   monitor: tr("Program", "Moniteur"),
@@ -31,6 +34,7 @@ export const ui = {
   ),
 };
 export const name = "Adil Aameur";
+export const originalPortfolio = "https://adilaameur451-source.github.io/";
 export const groups = [
   tr("Profile", "Profil"),
   tr("Projects", "Projets"),
@@ -115,15 +119,6 @@ export const projects = [
     "https://snack-palm-refine.lovable.app/",
   ),
   project(
-    "Esma Chic",
-    tr("March 2026", "Mars 2026"),
-    tr(
-      "Online store. Web development and interface.",
-      "Boutique e-commerce. Développement web et interface.",
-    ),
-    ui.academic,
-  ),
-  project(
     "ISTA Roches Noires",
     tr("", ""),
     tr(
@@ -132,15 +127,6 @@ export const projects = [
     ),
     undefined,
     "https://future-forge-90.lovable.app/",
-  ),
-  project(
-    "Portfolio film",
-    tr("", ""),
-    tr(
-      "A 30-second tour of my previous portfolio.",
-      "Visite de mon ancien portfolio en 30 secondes.",
-    ),
-    undefined,
   ),
 ];
 export const rows: Pair[][] = [
@@ -217,7 +203,6 @@ const galleries: Record<string, string[]> = {
   Pharmadev: ["p1", "p4", "p0", "p2", "p3"],
   "Snack Palmier": ["site20", "site21", "shot8"],
   "ISTA Roches Noires": ["site10", "site11", "p11", "p8", "p9", "p10"],
-  "Portfolio film": ["shot0", "shot2"],
 };
 for (const p of projects) p.images = galleries[p.title] ?? [];
 

@@ -40,6 +40,7 @@ import {
   links,
   colors,
   name,
+  originalPortfolio,
   type Lang,
 } from "./data";
 import { sky } from "./sky";
@@ -49,7 +50,7 @@ const base = import.meta.env.BASE_URL;
 const groupForClip = (i: number) =>
   i === 0 ? 0 : Math.max(1, i - projects.length + 1);
 const groupCovers = [
-  "shot0.jpg",
+  "portrait.webp",
   undefined,
   "shot2.jpg",
   "ai-week.png",
@@ -66,41 +67,15 @@ function Gallery({
   images: string[];
   title: string;
 }) {
-  const film = title === "Portfolio film",
-    [n, N] = useState(film ? -1 : 0),
-    v = useRef<HTMLVideoElement>(null);
-  useEffect(() => {
-    const mq = matchMedia("(prefers-reduced-motion: reduce)");
-    function stop() {
-      if (mq.matches) v.current?.pause();
-    }
-    mq.addEventListener("change", stop);
-    return () => mq.removeEventListener("change", stop);
-  }, []);
+  const [n, N] = useState(0);
   if (!images.length) return null;
   const src = (i: number) => base + images[i] + ".jpg";
   return (
     <div className="gallery">
-      {n < 0 ? (
-        <video
-          controls
-          ref={v}
-          muted
-          loop
-          playsInline
-          autoPlay={!matchMedia("(prefers-reduced-motion: reduce)").matches}
-          poster={src(0)}
-          src={base + "film.mp4"}
-        />
-      ) : (
-        <a href={src(n)} target="_blank" rel="noreferrer">
-          <img src={src(n)} alt={title + " " + (n + 1)} />
-        </a>
-      )}
+      <a href={src(n)} target="_blank" rel="noreferrer">
+        <img src={src(n)} alt={title + " " + (n + 1)} />
+      </a>
       <div>
-        {film && n >= 0 && (
-          <button onClick={() => N(-1)}><Film /> Film</button>
-        )}
         {images.map((f, i) => (
           <button key={f} aria-pressed={n === i} onClick={() => N(i)}>
             <img src={src(i)} alt={title + " " + (i + 1)} />
@@ -111,6 +86,8 @@ function Gallery({
   );
 }
 function App() {
+  const [opening, setOpening] = useState(true);
+  const movie = useRef<HTMLVideoElement>(null);
   const [lang, L] = useState<Lang>(localStorage.lang === "fr" ? "fr" : "en"),
     [time, T] = useState(0),
     [playing, P] = useState(false),
@@ -126,16 +103,46 @@ function App() {
   const index = times.filter((v) => time >= v).length - 1,
     group = groupForClip(index);
   function seek(t: number) {
+    setOpening(false);
     P(false);
     T(Math.max(0, Math.min(30, t)));
   }
   function step(d: number) {
+    if (opening) {
+      if (d > 0) seek(0);
+      else if (movie.current) movie.current.currentTime = 0;
+      return;
+    }
+    if (index === 0 && d < 0) return showFilm();
     seek(times[Math.max(0, index + d)] ?? 30);
   }
+  function showFilm() {
+    P(false);
+    T(0);
+    setOpening(true);
+    if (movie.current) movie.current.currentTime = 0;
+  }
   function toggle() {
+    if (opening) {
+      const video = movie.current;
+      if (video?.paused) void video.play().catch(() => {});
+      else video?.pause();
+      return;
+    }
     if (time >= 30) T(0);
     P(!playing);
   }
+  useEffect(() => {
+    const mq = matchMedia("(prefers-reduced-motion: reduce)");
+    function stop() {
+      if (mq.matches) {
+        movie.current?.pause();
+        P(false);
+      }
+    }
+    mq.addEventListener("change", stop);
+    return () => mq.removeEventListener("change", stop);
+  }, []);
   useEffect(() => {
     document.documentElement.lang = lang;
     localStorage.lang = lang;
@@ -190,12 +197,37 @@ function App() {
   useEffect(() => {
     const r = rail.current;
     if (r) {
-      const el = r.children[index] as HTMLElement;
+      const el = r.children[opening ? 0 : index + 1] as HTMLElement;
       if (el)
         r.scrollLeft =
           el.offsetLeft - r.offsetLeft - (r.clientWidth - el.clientWidth) / 2;
     }
-  }, [index, simple, full]);
+  }, [index, simple, full, opening]);
+  const film = (
+    <div className="opening">
+      {progress === 100 && (
+        <video
+          aria-label={s("film")}
+          ref={movie}
+          controls muted playsInline
+          autoPlay={!simple && !matchMedia("(prefers-reduced-motion: reduce)").matches}
+          poster={base + "shot0.jpg"}
+          src={base + "film.mp4"}
+          onEnded={() => {
+            if (simple) return;
+            seek(0);
+            if (!matchMedia("(prefers-reduced-motion: reduce)").matches) P(true);
+          }}
+        />
+      )}
+      <div className="film-links">
+        <a href={originalPortfolio} target="_blank" rel="noopener noreferrer">
+          {s("original")} <ArrowUpRight />
+        </a>
+        {!simple && <button onClick={() => seek(0)}>{s("continue")} <ArrowRight /></button>}
+      </div>
+    </div>
+  );
   function content(i: number) {
     const g = groupForClip(i),
       p = projects[i - 1],
@@ -341,7 +373,7 @@ function App() {
         </a>
       </header>
       {simple ? (
-        <main>{times.map((_, i) => content(i))}</main>
+        <main>{film}{times.map((_, i) => content(i))}</main>
       ) : (
         <div className={full ? "layout full" : "layout"}>
           <aside>
@@ -355,7 +387,7 @@ function App() {
                 <button
                   style={style(i)}
                   key={i}
-                  aria-current={group === i}
+                  aria-current={!opening && group === i}
                   onClick={() => seek(starts[i])}
                 >
                   <Icon />
@@ -371,10 +403,10 @@ function App() {
               {s("monitor")} <span>/</span> {groups[group][lang]}
               <code>{stamp(time)}</code>
             </label>
-            <div className="screen" data-scene={group}>
-              {content(index)}
+            <div className="screen" data-scene={opening ? "film" : group}>
+              {opening ? film : content(index)}
             </div>
-            <footer>
+            {!opening && <footer>
               <code>
                 {pad(time / 60)}:{pad(time)} <span>/ 00:30</span>
               </code>
@@ -400,10 +432,10 @@ function App() {
               >
                 {full ? <Minimize /> : <Maximize />}
               </button>
-            </footer>
+            </footer>}
           </section>
           <nav>
-            <input
+            {!opening && <input
               type="range"
               aria-label={s("timeline")}
               min="0"
@@ -417,8 +449,13 @@ function App() {
                   (time / 30) * 100 +
                   "%,#ffffff38 0)",
               }}
-            />
+            />}
             <div ref={rail} className="reel">
+              <button title={s("film")} aria-current={opening} onClick={showFilm}>
+                <img src={base + "shot0.jpg"} alt="" />
+                <code>00:30</code>
+                <b><Film /> {s("film")}</b>
+              </button>
               {times.map((t, i) => {
                 const p = projects[i - 1],
                   title = p?.title ?? groups[groupForClip(i)][lang],
@@ -428,7 +465,7 @@ function App() {
                 return (
                   <button
                     key={i}
-                    aria-current={i === index}
+                    aria-current={!opening && i === index}
                     data-mark={title
                       .split(" ")
                       .map((w) => w[0])
