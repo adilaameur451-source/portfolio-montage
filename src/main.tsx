@@ -1,9 +1,10 @@
-import { certs, internship, watch, visit, tech } from "./data";
+import { certs, internship, explore, visit, tech } from "./data";
 import { useEffect, useState, useRef, type CSSProperties } from "react";
 import { createRoot } from "react-dom/client";
 import {
   Clapperboard,
   Download,
+  ArrowRight,
   ArrowUpRight,
   UserRound,
   Layers,
@@ -45,21 +46,28 @@ import { sky } from "./sky";
 sky(document.querySelector("canvas")!);
 const icons = [UserRound, Layers, CodeXml, Award, GraduationCap, Mail];
 const base = import.meta.env.BASE_URL;
+const groupForClip = (i: number) =>
+  i === 0 ? 0 : Math.max(1, i - projects.length + 1);
+const groupCovers = [
+  "shot0.jpg",
+  undefined,
+  "shot2.jpg",
+  "ai-week.png",
+  "p11.jpg",
+  "portrait.webp",
+];
 const pad = (n: number) => String(Math.floor(n)).padStart(2, "0");
 const stamp = (t: number) => "00:00:" + pad(t) + ":" + pad((t * 30) % 30);
 const style = (i: number) => ({ "--accent": colors[i] }) as CSSProperties;
 function Gallery({
   images,
   title,
-  lang,
 }: {
   images: string[];
   title: string;
-  lang: Lang;
 }) {
   const film = title === "Portfolio film",
     [n, N] = useState(film ? -1 : 0),
-    [paused, B] = useState(true),
     v = useRef<HTMLVideoElement>(null);
   useEffect(() => {
     const mq = matchMedia("(prefers-reduced-motion: reduce)");
@@ -81,8 +89,6 @@ function Gallery({
           loop
           playsInline
           autoPlay={!matchMedia("(prefers-reduced-motion: reduce)").matches}
-          onPlay={() => B(false)}
-          onPause={() => B(true)}
           poster={src(0)}
           src={base + "film.mp4"}
         />
@@ -92,19 +98,8 @@ function Gallery({
         </a>
       )}
       <div>
-        {film && (
-          <button
-            onClick={() => {
-              if (n >= 0) {
-                N(-1);
-                return;
-              }
-              if (paused) void v.current?.play();
-              else v.current?.pause();
-            }}
-          >
-            {n >= 0 ? "Film" : paused ? ui.play[lang] : ui.pause[lang]}
-          </button>
+        {film && n >= 0 && (
+          <button onClick={() => N(-1)}><Film /> Film</button>
         )}
         {images.map((f, i) => (
           <button key={f} aria-pressed={n === i} onClick={() => N(i)}>
@@ -129,7 +124,7 @@ function App() {
   const rail = useRef<HTMLDivElement>(null);
   const s = (key: keyof typeof ui) => ui[key][lang];
   const index = times.filter((v) => time >= v).length - 1,
-    group = index === 0 ? 0 : index <= 10 ? 1 : index - 9;
+    group = groupForClip(index);
   function seek(t: number) {
     P(false);
     T(Math.max(0, Math.min(30, t)));
@@ -180,7 +175,8 @@ function App() {
   useEffect(() => {
     function key(e: KeyboardEvent) {
       if (simple || e.altKey || e.ctrlKey || e.metaKey) return;
-      if (e.code === "Space") {
+      if (e.target instanceof HTMLVideoElement) return;
+      if (e.code === "Space" && !(e.target instanceof HTMLButtonElement)) {
         e.preventDefault();
         toggle();
       }
@@ -201,7 +197,7 @@ function App() {
     }
   }, [index, simple, full]);
   function content(i: number) {
-    const g = i === 0 ? 0 : i <= 10 ? 1 : i - 9,
+    const g = groupForClip(i),
       p = projects[i - 1],
       Icon = icons[g];
     return (
@@ -238,9 +234,8 @@ function App() {
               </address>
               <p>{s("bio")}</p>
               {!simple && (
-                <button className="watch" onClick={() => seek(times[10])}>
-                  <Play fill="currentColor" />
-                  {watch[lang]} <code>00:30</code>
+                <button className="explore" onClick={() => seek(starts[1])}>
+                  {explore[lang]} <ArrowRight />
                 </button>
               )}
             </div>
@@ -249,15 +244,7 @@ function App() {
           <>
             <small>
               <Icon />
-              {g === 1
-                ? i === 1
-                  ? s("feature")
-                  : i <= 5
-                    ? "Freelance"
-                    : i >= 9
-                      ? groups[1][lang]
-                      : s("academic")
-                : groups[g][lang]}{" "}
+              {p?.category ? p.category[lang] : groups[g][lang]}{" "}
               {p && p.date[lang]}
             </small>
             <h2>{p?.title ?? groups[g][lang]}</h2>
@@ -275,7 +262,7 @@ function App() {
                   </a>
                 )}
                 <div className="tech">{tech[p.title]}</div>
-                <Gallery images={p.images} title={p.title} lang={lang} />
+                <Gallery images={p.images} title={p.title} />
               </>
             ) : g === 5 ? (
               <>
@@ -326,9 +313,9 @@ function App() {
       <header>
         <b>
           <Clapperboard />
-          adil_aameur<span>.project</span>
+          {name.toUpperCase()}
         </b>
-        <a href={simple ? "#editor" : "#simple"}>
+        <a href={simple ? "#editor" : "#simple"} className="view-switch" aria-label={s(simple ? "editor" : "simple")}>
           <PanelsTopLeft />
           {s(simple ? "editor" : "simple")}
         </a>
@@ -397,7 +384,8 @@ function App() {
                 </button>
                 <button
                   className="play"
-                  aria-label={s(playing ? "pause" : "play")}
+                  aria-label={s(playing ? "pause" : "play") + " · " + s("timeline")}
+                  title={s(playing ? "pause" : "play") + " · " + s("timeline")}
                   onClick={toggle}
                 >
                   {playing ? <Pause /> : <Play />}
@@ -433,18 +421,10 @@ function App() {
             <div ref={rail} className="reel">
               {times.map((t, i) => {
                 const p = projects[i - 1],
-                  title = p?.title ?? groups[i ? i - 9 : 0][lang],
+                  title = p?.title ?? groups[groupForClip(i)][lang],
                   cover = p?.images[0]
                     ? p.images[0] + ".jpg"
-                    : (
-                        {
-                          0: "shot0.jpg",
-                          11: "shot2.jpg",
-                          12: "ai-week.png",
-                          13: "p11.jpg",
-                          14: "portrait.webp",
-                        } as Record<number, string>
-                      )[i];
+                    : groupCovers[groupForClip(i)];
                 return (
                   <button
                     key={i}

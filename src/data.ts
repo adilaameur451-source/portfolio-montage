@@ -52,65 +52,67 @@ type Project = {
   title: string;
   date: Pair;
   body: Pair;
+  category?: Pair;
   url: string;
   images: string[];
 };
-function project(title: string, date: Pair, body: Pair): Project {
-  return { title, date, body, url: "", images: [] };
+function project(
+  title: string,
+  date: Pair,
+  body: Pair,
+  category?: Pair,
+  url = "",
+): Project {
+  return { title, date, body, category, url, images: [] };
 }
+const freelance = tr("Freelance", "Freelance");
 export const projects = [
   project(
     "SportSense AI",
     tr("2025", "2025"),
     tr(
-      "A web project that measures movement in video.",
-      "Projet web qui mesure le mouvement en vidéo.",
+      "Track poses in football, basketball and running videos. Speed estimates use a reference height and the video frame rate.",
+      "Suivi de posture en vidéo pour le football, le basket et la course. La vitesse est estimée à partir d’une taille de référence et de la cadence vidéo.",
     ),
+    ui.feature,
   ),
   project(
     "RecipeHub",
     tr("May 2026", "Mai 2026"),
     tr(
-      "Recipe website. Page structure and interface.",
-      "Site de recettes. Structure des pages et interface.",
+      "Browse recipes by meal or cuisine, save favourites and share your own dishes.",
+      "Explorer les recettes par repas ou cuisine, enregistrer ses favoris et partager ses plats.",
     ),
-  ),
-  project(
-    "Salma Howari Shop",
-    tr("March 2026", "Mars 2026"),
-    tr(
-      "Online store. Pages, interface and features.",
-      "Boutique en ligne. Pages, interface et fonctionnalités.",
-    ),
+    freelance,
+    "https://dish-dex-verse.lovable.app/",
   ),
   project(
     "Marbell",
     tr("December 2026", "Décembre 2026"),
     tr(
-      "Shopify store. Collection displays and product pages.",
-      "Boutique Shopify. Présentation des collections et fiches produits.",
+      "A Shopify store for fingerprint-lock bags, with an interactive lock demo, colour selection and a slide-out cart.",
+      "Boutique Shopify de sacs à verrou biométrique avec démonstration interactive, choix des couleurs et panier latéral.",
     ),
+    freelance,
   ),
   project(
     "Pharmadev",
     tr("December 2026", "Décembre 2026"),
     tr(
-      "YouCan store. Theme customization and mobile adaptation.",
-      "Boutique YouCan. Personnalisation du thème et adaptation mobile.",
+      "French and Arabic YouCan storefront with an ingredient guide, product FAQs, a cart and a direct order form.",
+      "Boutique YouCan en français et en arabe avec guide des ingrédients, FAQ, panier et formulaire de commande directe.",
     ),
-  ),
-  project(
-    "Nota Parfums",
-    tr("July 2026", "Juillet 2026"),
-    tr(
-      "Perfume store. Interface and page design.",
-      "Boutique de parfums. Conception de l’interface et des pages.",
-    ),
+    freelance,
   ),
   project(
     "Snack Palmier",
     tr("April 2026", "Avril 2026"),
-    tr("Snack bar. Pages and interface.", "Snack. Pages et interface."),
+    tr(
+      "Browse a Casablanca restaurant’s menu by category, compare prices and order through Glovo.",
+      "Consulter le menu d’un snack de Casablanca par catégorie, comparer les prix et commander via Glovo.",
+    ),
+    ui.academic,
+    "https://snack-palm-refine.lovable.app/",
   ),
   project(
     "Esma Chic",
@@ -119,6 +121,7 @@ export const projects = [
       "Online store. Web development and interface.",
       "Boutique e-commerce. Développement web et interface.",
     ),
+    ui.academic,
   ),
   project(
     "ISTA Roches Noires",
@@ -127,6 +130,8 @@ export const projects = [
       "A portal for training programmes, campus events and student activities in Casablanca.",
       "Portail des formations, événements et activités étudiantes à Casablanca.",
     ),
+    undefined,
+    "https://future-forge-90.lovable.app/",
   ),
   project(
     "Portfolio film",
@@ -135,6 +140,7 @@ export const projects = [
       "A 30-second tour of my previous portfolio.",
       "Visite de mon ancien portfolio en 30 secondes.",
     ),
+    undefined,
   ),
 ];
 export const rows: Pair[][] = [
@@ -197,12 +203,11 @@ export const links = [
   ["GitHub", "https://github.com/adilaameur451-source"],
 ];
 export const times = [
-  0,
-  ...projects.map((_, i) => 5 + i * 1.2),
-  17,
-  20,
-  24,
-  27,
+  starts[0],
+  ...projects.map(
+    (_, i) => starts[1] + (i * (starts[2] - starts[1])) / projects.length,
+  ),
+  ...starts.slice(2, -1),
 ];
 
 const galleries: Record<string, string[]> = {
@@ -243,31 +248,8 @@ export const internship = tr(
   "Available for a final-year internship from March 1 to 31, 2027.",
   "Disponible pour un stage de fin d’études du 1er au 31 mars 2027.",
 );
-export const watch = tr("Watch the film", "Voir le film");
+export const explore = tr("Explore projects", "Voir les projets");
 export const visit = tr("Visit website", "Visiter le site");
-projects[0].body = tr(
-  "Track poses in football, basketball and running videos. Speed estimates use a reference height and the video frame rate.",
-  "Suivi de posture en vidéo pour le football, le basket et la course. La vitesse est estimée à partir d’une taille de référence et de la cadence vidéo.",
-);
-projects[1].body = tr(
-  "Browse recipes by meal or cuisine, save favourites and share your own dishes.",
-  "Explorer les recettes par repas ou cuisine, enregistrer ses favoris et partager ses plats.",
-);
-projects[1].url = "https://dish-dex-verse.lovable.app/";
-projects[3].body = tr(
-  "A Shopify store for fingerprint-lock bags, with an interactive lock demo, colour selection and a slide-out cart.",
-  "Boutique Shopify de sacs à verrou biométrique avec démonstration interactive, choix des couleurs et panier latéral.",
-);
-projects[4].body = tr(
-  "French and Arabic YouCan storefront with an ingredient guide, product FAQs, a cart and a direct order form.",
-  "Boutique YouCan en français et en arabe avec guide des ingrédients, FAQ, panier et formulaire de commande directe.",
-);
-projects[6].body = tr(
-  "Browse a Casablanca restaurant’s menu by category, compare prices and order through Glovo.",
-  "Consulter le menu d’un snack de Casablanca par catégorie, comparer les prix et commander via Glovo.",
-);
-projects[6].url = "https://snack-palm-refine.lovable.app/";
-projects[8].url = "https://future-forge-90.lovable.app/";
 export const tech: Record<string, string> = {
   "SportSense AI":
     "React · TypeScript · MediaPipe Tasks Vision · Recharts · Vite · Tailwind CSS",

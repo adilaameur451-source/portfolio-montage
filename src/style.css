@@ -391,10 +391,11 @@ main article {
   padding: 32px;
 }
 @media (max-width: 1000px) {
-  aside,
-  header b {
+  aside {
     display: none;
   }
+  header b {font-size: 14px}
+  header b svg {width: 22px; height: 22px; margin-right: 7px}
   .layout {
     grid-template-columns: 1fr;
     padding: 10px;
@@ -416,9 +417,16 @@ main article {
     gap: 4px;
     padding: 7px 3px;
   }
-  header svg:not(.export svg),
+  header button svg, header .primary svg,
   .export span {
     display: none;
+  }
+  header .view-switch {font-size:0;gap:0;padding:6px}
+  header b {font-size:12px;line-height:1.1}
+  @media(max-width:380px) {
+    header b {width:76px;font-size:11px}
+    header a.primary {padding:8px 4px}
+    header {gap:1px;padding:0 4px}
   }
   .export {
     padding: 6px;
@@ -573,15 +581,13 @@ span {
   color: #aba59f;
 }
 .primary,
-.play,
-.watch {
+.play {
   background: #ffc580;
   color: #21150c;
   border-radius: 50px;
 }
 .primary:hover,
-.play:hover,
-.watch:hover {
+.play:hover {
   background: #ffdfb7;
 }
 .layout {
@@ -693,16 +699,20 @@ aside button[aria-current="true"] {
   color: #c9c5bf;
   text-shadow: 0 1px 6px black;
 }
-.watch {
+.explore {
+  color: var(--mint);
+  border: 1px solid #ffc58088;
+  background: #ffc5800a;
+  border-radius: 50px;
+  gap: 16px;
   margin-top: 22px;
   padding: 13px 21px;
   font-size: 15px;
   width: fit-content;
 }
-.watch code {
-  color: #6c4428;
-  border-left: 1px solid #9b7046;
-  padding-left: 12px;
+.explore:hover {
+  background: #ffc58020;
+  border-color: var(--mint);
 }
 footer {
   background: linear-gradient(transparent, #080909);
@@ -914,7 +924,7 @@ nav input::-webkit-slider-thumb {
     margin: 10px 0;
     line-height: 1.45;
   }
-  .watch {
+  .explore {
     margin: 12px auto 0;
     padding: 10px 16px;
   }
@@ -1014,10 +1024,7 @@ nav input::-webkit-slider-thumb {
   font: italic 44px Georgia;
   color: #ffdaaa9e;
 }
-.reel button:nth-child(7) {
-  background: linear-gradient(120deg, #33192c, #773950);
-}
-.reel button:nth-child(9) {
+.reel button[title="Esma Chic"] {
   background: linear-gradient(120deg, #181818, #554e8a);
 }
 .screen:has(video) article {
