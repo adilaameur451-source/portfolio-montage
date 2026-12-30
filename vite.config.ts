@@ -1,1 +1,1 @@
-export default {base:'/portfolio-montage/'}
+export default { base: "/portfolio-montage/" };
