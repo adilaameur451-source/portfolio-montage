@@ -1,3 +1,4 @@
+import { certs, internship, watch, visit, tech } from "./data";
 import { useEffect, useState, useRef, type CSSProperties } from "react";
 import { createRoot } from "react-dom/client";
 import {
@@ -74,6 +75,7 @@ function Gallery({
     <div className="gallery">
       {n < 0 ? (
         <video
+          controls
           ref={v}
           muted
           loop
@@ -191,8 +193,12 @@ function App() {
   });
   useEffect(() => {
     const r = rail.current;
-    if (r && r.scrollWidth > r.clientWidth)
-      r.scrollLeft = (r.scrollWidth * time) / 30 - r.clientWidth * 0.35;
+    if (r) {
+      const el = r.children[index] as HTMLElement;
+      if (el)
+        r.scrollLeft =
+          el.offsetLeft - r.offsetLeft - (r.clientWidth - el.clientWidth) / 2;
+    }
   }, [index, simple, full]);
   function content(i: number) {
     const g = i === 0 ? 0 : i <= 10 ? 1 : i - 9,
@@ -205,9 +211,12 @@ function App() {
             <div className="portrait">
               {photo ? (
                 <img
-                  src={base + "photo.jpg"}
+                  src={base + "portrait.webp"}
                   alt={name}
-                  onError={() => H(false)}
+                  onError={(e) => {
+                    if (e.currentTarget.src.endsWith("photo.jpg")) H(false);
+                    else e.currentTarget.src = base + "photo.jpg";
+                  }}
                 />
               ) : (
                 "AA"
@@ -228,6 +237,12 @@ function App() {
                 {s("city")}
               </address>
               <p>{s("bio")}</p>
+              {!simple && (
+                <button className="watch" onClick={() => seek(times[10])}>
+                  <Play fill="currentColor" />
+                  {watch[lang]} <code>00:30</code>
+                </button>
+              )}
             </div>
           </>
         ) : (
@@ -249,16 +264,51 @@ function App() {
             {p ? (
               <>
                 <strong className="summary">{p.body[lang]}</strong>
-                {p.url && <a href={p.url}>{p.title}</a>}
+                {p.url && (
+                  <a
+                    className="visit"
+                    target="_blank"
+                    rel="noreferrer"
+                    href={p.url}
+                  >
+                    {visit[lang]} <ArrowUpRight />
+                  </a>
+                )}
+                <div className="tech">{tech[p.title]}</div>
                 <Gallery images={p.images} title={p.title} lang={lang} />
               </>
             ) : g === 5 ? (
-              links.map(([n, url]) => (
-                <a key={n} href={url}>
-                  {n}
-                  <ArrowUpRight />
-                </a>
-              ))
+              <>
+                <p>{internship[lang]}</p>
+                {links.map(([n, url]) => (
+                  <a key={n} href={url}>
+                    {n}
+                    <ArrowUpRight />
+                  </a>
+                ))}
+              </>
+            ) : g === 3 ? (
+              <div className="certs">
+                {certs.map((c, k) => (
+                  <a
+                    key={c}
+                    target="_blank"
+                    rel="noreferrer"
+                    href={base + c + ".pdf"}
+                  >
+                    <img src={base + c + ".png"} alt="" />
+                    <div>
+                      {rows[3][k][lang]}
+                      <small>
+                        {k < 3
+                          ? "Simplilearn SkillUp"
+                          : "Orange Digital Center"}{" "}
+                        · PDF ↗
+                      </small>
+                    </div>
+                  </a>
+                ))}
+              </div>
             ) : (
               rows[g].map((r) => (
                 <div className="row" key={r.en}>
@@ -334,7 +384,9 @@ function App() {
               {s("monitor")} <span>/</span> {groups[group][lang]}
               <code>{stamp(time)}</code>
             </label>
-            <div className="screen">{content(index)}</div>
+            <div className="screen" data-scene={group}>
+              {content(index)}
+            </div>
             <footer>
               <code>
                 {pad(time / 60)}:{pad(time)} <span>/ 00:30</span>
@@ -363,99 +415,53 @@ function App() {
             </footer>
           </section>
           <nav>
-            <label>
-              <Film />
-              {s("timeline")}
-              <button aria-label={s("replay")} onClick={() => seek(0)}>
-                <RotateCcw />
-              </button>
-            </label>
-            <div ref={rail} className="rail">
-              <div
-                className="tracks"
-                onPointerDown={(e) => {
-                  if ((e.target as HTMLElement).closest("button")) return;
-                  if (
-                    e.pointerType === "mouse" ||
-                    (e.target as HTMLElement).closest("i")
-                  )
-                    e.currentTarget.setPointerCapture(e.pointerId);
-                  if (
-                    e.pointerType === "mouse" ||
-                    (e.target as HTMLElement).closest("i")
-                  )
-                    seek(
-                      ((e.clientX -
-                        e.currentTarget.getBoundingClientRect().left) *
-                        30) /
-                        e.currentTarget.clientWidth,
-                    );
-                }}
-                onPointerMove={(e) => {
-                  if (e.currentTarget.hasPointerCapture(e.pointerId))
-                    seek(
-                      ((e.clientX -
-                        e.currentTarget.getBoundingClientRect().left) *
-                        30) /
-                        e.currentTarget.clientWidth,
-                    );
-                }}
-              >
-                <div className="ticks">
-                  {Array.from({ length: 7 }, (_, i) => (
-                    <code key={i}>00:{pad(i * 5)}</code>
-                  ))}
-                </div>
-                <div className="clips">
-                  {groups.map((v, i) => {
-                    const Icon = icons[i];
-                    return (
-                      <div
-                        key={i}
-                        style={{ ...style(i), flex: starts[i + 1] - starts[i] }}
-                        className={group === i ? "active" : ""}
-                      >
-                        <b>
-                          <Icon />
-                          {v[lang]}
-                        </b>
-                        {times.map(
-                          (t, j) =>
-                            t >= starts[i] &&
-                            t < starts[i + 1] && (
-                              <button
-                                key={j}
-                                title={
-                                  i === 1 ? projects[j - 1].title : v[lang]
-                                }
-                                onClick={() => seek(t)}
-                                aria-label={
-                                  i === 1 ? projects[j - 1].title : v[lang]
-                                }
-                              >
-                                {i === 1 ? pad(j) : null}
-                              </button>
-                            ),
-                        )}
-                      </div>
-                    );
-                  })}
-                </div>
-                <div className="wave">
-                  <AudioLines />
-                  {Array.from({ length: 300 }, (_, i) => (
-                    <u
-                      key={i}
-                      style={{
-                        height:
-                          4 +
-                          Math.abs(Math.sin(i * 22) * Math.cos(i * 0.11)) * 25,
-                      }}
-                    />
-                  ))}
-                </div>
-                <i style={{ left: (time / 30) * 100 + "%" }} />
-              </div>
+            <input
+              type="range"
+              aria-label={s("timeline")}
+              min="0"
+              max="30"
+              step=".01"
+              value={time}
+              onChange={(e) => seek(+e.target.value)}
+              style={{
+                background:
+                  "linear-gradient(90deg,#ffb766 " +
+                  (time / 30) * 100 +
+                  "%,#ffffff38 0)",
+              }}
+            />
+            <div ref={rail} className="reel">
+              {times.map((t, i) => {
+                const p = projects[i - 1],
+                  title = p?.title ?? groups[i ? i - 9 : 0][lang],
+                  cover = p?.images[0]
+                    ? p.images[0] + ".jpg"
+                    : (
+                        {
+                          0: "shot0.jpg",
+                          11: "shot2.jpg",
+                          12: "ai-week.png",
+                          13: "p11.jpg",
+                          14: "portrait.webp",
+                        } as Record<number, string>
+                      )[i];
+                return (
+                  <button
+                    key={i}
+                    aria-current={i === index}
+                    data-mark={title
+                      .split(" ")
+                      .map((w) => w[0])
+                      .join("")}
+                    title={title}
+                    onClick={() => seek(t)}
+                  >
+                    {cover && <img src={base + cover} alt="" />}
+                    <code>{pad(i + 1)}</code>
+                    <b>{title}</b>
+                  </button>
+                );
+              })}
             </div>
           </nav>
         </div>

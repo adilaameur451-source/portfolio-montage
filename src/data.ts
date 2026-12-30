@@ -61,7 +61,7 @@ function project(title: string, date: Pair, body: Pair): Project {
 export const projects = [
   project(
     "SportSense AI",
-    tr("", ""),
+    tr("2025", "2025"),
     tr(
       "A web project that measures movement in video.",
       "Projet web qui mesure le mouvement en vidéo.",
@@ -132,8 +132,8 @@ export const projects = [
     "Portfolio film",
     tr("", ""),
     tr(
-      "A 23-second tour of my previous portfolio.",
-      "Visite de mon ancien portfolio en 23 secondes.",
+      "A 30-second tour of my previous portfolio.",
+      "Visite de mon ancien portfolio en 30 secondes.",
     ),
   ),
 ];
@@ -206,12 +206,73 @@ export const times = [
 ];
 
 const galleries: Record<string, string[]> = {
-  "SportSense AI": ["shot12"],
-  RecipeHub: ["p7", "p5", "p6"],
-  Marbell: ["shot9", "shot11"],
+  "SportSense AI": ["proj51", "proj52", "proj53", "shot12"],
+  RecipeHub: ["site00", "site01", "p7", "p5", "p6"],
+  Marbell: ["proj41", "proj42", "proj43", "proj44", "proj45"],
   Pharmadev: ["p1", "p4", "p0", "p2", "p3"],
-  "Snack Palmier": ["shot8"],
-  "ISTA Roches Noires": ["p11", "p8", "p9", "p10"],
+  "Snack Palmier": ["site20", "site21", "shot8"],
+  "ISTA Roches Noires": ["site10", "site11", "p11", "p8", "p9", "p10"],
   "Portfolio film": ["shot0", "shot2"],
 };
 for (const p of projects) p.images = galleries[p.title] ?? [];
+
+export const certs = [
+  "full-stack-development-101",
+  "introduction-to-mern-stack",
+  "github-basics",
+  "seo-data-ia",
+  "ai-week",
+  "wordpress-ia",
+];
+rows[3][0] = tr(
+  "Full-Stack Development 101 · Oct 6, 2026",
+  "Full-Stack Development 101 · 6 oct. 2026",
+);
+rows[3][1] = tr(
+  "Introduction to MERN Stack · Oct 8, 2026",
+  "Introduction à la stack MERN · 8 oct. 2026",
+);
+rows[2].push(
+  tr("Design & CMS · Figma, WordPress", "Design et CMS · Figma, WordPress"),
+  tr(
+    "Learning · Node.js, NestJS, REST APIs, PostgreSQL, Prisma ORM, Tailwind CSS, Redux Toolkit and machine learning",
+    "En apprentissage · Node.js, NestJS, API REST, PostgreSQL, Prisma ORM, Tailwind CSS, Redux Toolkit et apprentissage automatique",
+  ),
+);
+export const internship = tr(
+  "Available for a final-year internship from March 1 to 31, 2027.",
+  "Disponible pour un stage de fin d’études du 1er au 31 mars 2027.",
+);
+export const watch = tr("Watch the film", "Voir le film");
+export const visit = tr("Visit website", "Visiter le site");
+projects[0].body = tr(
+  "Track poses in football, basketball and running videos. Speed estimates use a reference height and the video frame rate.",
+  "Suivi de posture en vidéo pour le football, le basket et la course. La vitesse est estimée à partir d’une taille de référence et de la cadence vidéo.",
+);
+projects[1].body = tr(
+  "Browse recipes by meal or cuisine, save favourites and share your own dishes.",
+  "Explorer les recettes par repas ou cuisine, enregistrer ses favoris et partager ses plats.",
+);
+projects[1].url = "https://dish-dex-verse.lovable.app/";
+projects[3].body = tr(
+  "A Shopify store for fingerprint-lock bags, with an interactive lock demo, colour selection and a slide-out cart.",
+  "Boutique Shopify de sacs à verrou biométrique avec démonstration interactive, choix des couleurs et panier latéral.",
+);
+projects[4].body = tr(
+  "French and Arabic YouCan storefront with an ingredient guide, product FAQs, a cart and a direct order form.",
+  "Boutique YouCan en français et en arabe avec guide des ingrédients, FAQ, panier et formulaire de commande directe.",
+);
+projects[6].body = tr(
+  "Browse a Casablanca restaurant’s menu by category, compare prices and order through Glovo.",
+  "Consulter le menu d’un snack de Casablanca par catégorie, comparer les prix et commander via Glovo.",
+);
+projects[6].url = "https://snack-palm-refine.lovable.app/";
+projects[8].url = "https://future-forge-90.lovable.app/";
+export const tech: Record<string, string> = {
+  "SportSense AI":
+    "React · TypeScript · MediaPipe Tasks Vision · Recharts · Vite · Tailwind CSS",
+  RecipeHub: "HTML5 · CSS3 · JavaScript",
+  Pharmadev: "YouCan · HTML5 · CSS3 · JavaScript",
+  Marbell: "Shopify · HTML · CSS · JavaScript",
+  "Snack Palmier": "React.js · JavaScript · CSS3",
+};
