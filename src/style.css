@@ -514,9 +514,21 @@ main article {
   margin-top: 14px;
 }
 .gallery > a {
+  position:relative;
+  cursor:zoom-in;
   display: block;
   padding: 0;
 }
+.expand{position:absolute;bottom:10px;right:10px;padding:8px;display:flex;background:#090909dc;color:#ffc580;border-radius:8px}
+.expand svg{width:16px;height:16px}
+.gallery>a,.viewer img{touch-action:pan-y pinch-zoom}
+.viewer{width:min(96vw,1600px);max-width:96vw;max-height:97dvh;border-radius:14px;padding:8px 14px;background:#101011;color:#fff;border:1px solid #ffffff26}
+.viewer::backdrop{background:#030304e8;backdrop-filter:blur(8px)}
+.viewer>div{display:flex;justify-content:space-between;align-items:center;min-height:52px}
+.viewer>div:last-child{justify-content:center;gap:24px}
+.gallery .viewer button{padding:10px}
+.viewer>img{display:block;object-fit:contain;width:100%;height:auto;max-height:calc(96dvh - 125px);border-radius:6px}
+body:has(.viewer[open]){overflow:hidden}
 .gallery video,
 .gallery > a img {
   width: 100%;

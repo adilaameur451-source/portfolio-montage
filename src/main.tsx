@@ -5,6 +5,8 @@ import {
   Clapperboard,
   Download,
   ArrowRight,
+  ArrowLeft,
+  X,
   ArrowUpRight,
   UserRound,
   Layers,
@@ -63,25 +65,69 @@ const style = (i: number) => ({ "--accent": colors[i] }) as CSSProperties;
 function Gallery({
   images,
   title,
+  lang,
+  onBrowse,
 }: {
   images: string[];
   title: string;
+  lang: Lang;
+  onBrowse: () => void;
 }) {
   const [n, N] = useState(0);
+  const viewer = useRef<HTMLDialogElement>(null);
+  const touch = useRef<[number, number] | null>(null);
+  function move(delta: number) {
+    onBrowse();
+    N(i => (i + delta + images.length) % images.length);
+  }
+  const swipe = {
+    onTouchStart(e: React.TouchEvent) {
+      const t = e.touches[0];
+      touch.current = e.touches.length === 1 ? [t.clientX, t.clientY] : null;
+    },
+    onTouchEnd(e: React.TouchEvent) {
+      if (!touch.current) return;
+      const t = e.changedTouches[0];
+      const dx = t.clientX - touch.current[0], dy = t.clientY - touch.current[1];
+      touch.current = null;
+      if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy)*1.5) move(dx < 0 ? 1 : -1);
+    }
+  };
   if (!images.length) return null;
-  const src = (i: number) => base + images[i] + ".jpg";
+  const src = (i: number) => base + images[i];
   return (
     <div className="gallery">
-      <a href={src(n)} target="_blank" rel="noreferrer">
+      <a href={src(n)} target="_blank" rel="noreferrer" {...swipe}
+        aria-label={ui.enlarge[lang] + " · " + title}
+        onClick={e => {
+          if (e.ctrlKey || e.metaKey || e.shiftKey || !viewer.current?.showModal) return;
+          e.preventDefault();
+          onBrowse();
+          viewer.current.showModal();
+        }}>
         <img src={src(n)} alt={title + " " + (n + 1)} />
+        <span className="expand"><Maximize /></span>
       </a>
       <div>
         {images.map((f, i) => (
-          <button key={f} aria-pressed={n === i} onClick={() => N(i)}>
+          <button key={f} aria-pressed={n === i} onClick={() => {onBrowse(); N(i)}}>
             <img src={src(i)} alt={title + " " + (i + 1)} />
           </button>
         ))}
       </div>
+      <dialog className="viewer" ref={viewer} aria-label={title} onKeyDown={e=>{
+        e.stopPropagation();
+        if(e.key==="ArrowLeft") move(-1);
+        if(e.key==="ArrowRight") move(1);
+      }}>
+        <div><b>{title}</b><button aria-label={ui.exit[lang]} onClick={()=>viewer.current?.close()}><X /></button></div>
+        <img {...swipe} src={src(n)} alt={title + " " + (n+1)} />
+        <div>
+          <button aria-label={ui.previousImage[lang]} onClick={()=>move(-1)}><ArrowLeft /></button>
+          <code aria-live="polite">{pad(n+1)} / {pad(images.length)}</code>
+          <button aria-label={ui.nextImage[lang]} onClick={()=>move(1)}><ArrowRight /></button>
+        </div>
+      </dialog>
     </div>
   );
 }
@@ -212,7 +258,7 @@ function App() {
           controls muted playsInline
           autoPlay={!simple && !matchMedia("(prefers-reduced-motion: reduce)").matches}
           poster={base + "shot0.jpg"}
-          src={base + "film.mp4"}
+          src={base + "film.mp4?v=2"}
           onEnded={() => {
             if (simple) return;
             seek(0);
@@ -294,7 +340,7 @@ function App() {
                   </a>
                 )}
                 <div className="tech">{tech[p.title]}</div>
-                <Gallery images={p.images} title={p.title} />
+                <Gallery images={p.images} title={p.title} lang={lang} onBrowse={()=>P(false)} />
               </>
             ) : g === 5 ? (
               <>
@@ -459,9 +505,7 @@ function App() {
               {times.map((t, i) => {
                 const p = projects[i - 1],
                   title = p?.title ?? groups[groupForClip(i)][lang],
-                  cover = p?.images[0]
-                    ? p.images[0] + ".jpg"
-                    : groupCovers[groupForClip(i)];
+                  cover = p?.images[0] ?? groupCovers[groupForClip(i)];
                 return (
                   <button
                     key={i}

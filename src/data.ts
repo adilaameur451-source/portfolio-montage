@@ -10,6 +10,9 @@ export const ui = {
   continue: tr("Go to profile", "Voir le profil"),
   original: tr("Visit original portfolio", "Voir le portfolio original"),
   film: tr("Portfolio film", "Film du portfolio"),
+  enlarge: tr("Enlarge image", "Agrandir l’image"),
+  previousImage: tr("Previous image", "Image précédente"),
+  nextImage: tr("Next image", "Image suivante"),
   render: tr("Rendering", "Rendu"),
   bin: tr("Media bin", "Chutier"),
   monitor: tr("Program", "Moniteur"),
@@ -200,11 +203,15 @@ const galleries: Record<string, string[]> = {
   "SportSense AI": ["proj51", "proj52", "proj53", "shot12"],
   RecipeHub: ["site00", "site01", "p7", "p5", "p6"],
   Marbell: ["proj41", "proj42", "proj43", "proj44", "proj45"],
-  Pharmadev: ["p1", "p4", "p0", "p2", "p3"],
+  Pharmadev: ["pharmadev-home.png", "p4", "p0", "p2", "p3"],
   "Snack Palmier": ["site20", "site21", "shot8"],
   "ISTA Roches Noires": ["site10", "site11", "p11", "p8", "p9", "p10"],
 };
-for (const p of projects) p.images = galleries[p.title] ?? [];
+for (const p of projects) {
+  p.images = (galleries[p.title] ?? []).map(file =>
+    file.includes(".") ? file : file + ".jpg"
+  );
+}
 
 export const certs = [
   "full-stack-development-101",
