@@ -25,10 +25,8 @@ import {
   FolderOpen,
   PanelsTopLeft,
   Film,
-  RotateCcw,
   ChevronRight,
   Globe,
-  AudioLines,
 } from "lucide-react";
 import "@fontsource-variable/space-grotesk";
 import "./style.css";
@@ -228,7 +226,7 @@ function App() {
   useEffect(() => {
     function key(e: KeyboardEvent) {
       if (simple || e.altKey || e.ctrlKey || e.metaKey) return;
-      if (e.target instanceof HTMLVideoElement) return;
+      if (e.target instanceof HTMLVideoElement || e.target instanceof HTMLInputElement) return;
       if (e.code === "Space" && !(e.target instanceof HTMLButtonElement)) {
         e.preventDefault();
         toggle();
@@ -251,6 +249,7 @@ function App() {
   }, [index, simple, full, opening]);
   const film = (
     <div className="opening">
+      <div className="film-player">
       {progress === 100 && (
         <video
           aria-label={s("film")}
@@ -272,6 +271,24 @@ function App() {
         </a>
         {!simple && <button onClick={() => seek(0)}>{s("continue")} <ArrowRight /></button>}
       </div>
+      </div>
+      {!simple && (
+        <div className="film-bio">
+          <address><MapPin />{s("city")}</address>
+          <h1>{s("role")}<em>.</em></h1>
+          <p>{internship[lang]}</p>
+          <button className="primary" onClick={() => seek(starts[1])}>
+            {explore[lang]} <ArrowRight />
+          </button>
+          <div className="networks">
+            {links.slice(2).map(([label, url]) => (
+              <a key={url} href={url} target="_blank" rel="noopener noreferrer">
+                {label} <ArrowUpRight />
+              </a>
+            ))}
+          </div>
+        </div>
+      )}
     </div>
   );
   function content(i: number) {
@@ -393,7 +410,7 @@ function App() {
           <Clapperboard />
           {name.toUpperCase()}
         </b>
-        <a href={simple ? "#editor" : "#simple"} className="view-switch" aria-label={s(simple ? "editor" : "simple")}>
+        <a href={simple ? "#editor" : "#simple"} className="view-switch" aria-label={s(simple ? "editor" : "simple")} title={s(simple ? "editor" : "simple")}>
           <PanelsTopLeft />
           {s(simple ? "editor" : "simple")}
         </a>
